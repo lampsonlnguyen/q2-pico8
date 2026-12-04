@@ -36,6 +36,10 @@ jobs:
           clang --target=mipsel-linux-gnu -march=mips32r2 -mabi=32 \
             -mfp64 -mnan=2008 -ffreestanding -std=c11 -Wall -Wextra -Werror \
             -DQ2_GLIBC -Isrc -fsyntax-only src/q2_platform.c src/q2_input.c
+      - name: Test persistent library migration
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc src/app.cpp tests/library_migration.cpp -o /tmp/q2-pico8-migration
+          /tmp/q2-pico8-migration
       - name: Get pinned FAKE-08 upstream sources
         run: |
           git init -q /tmp/fake-08
