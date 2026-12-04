@@ -2,6 +2,7 @@
 #include "app.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,32 +43,37 @@ const std::string &library_dir() {
     }();
     return dir;
 }
-std::string cart_dir() { return library_dir() + "/carts"; }
+std::string cart_dir() {
+    const char *env = getenv("Q2_PICO8_ROMS");
+    if (env && *env) return env;
+    return library_dir() == "/mnt/mmc/q2-pico8" ? "/mnt/mmc/ROMs/pico8" : library_dir() + "/carts";
+}
 std::string art_dir() { return library_dir() + "/covers"; }
 
 // Copy rather than remove legacy files until the new library is verified.
 // Exclusive creation preserves existing files when both locations contain data.
-static void migrate_tree(const std::string &src, const std::string &dst) {
-    if (src == dst) return;
+static bool migrate_tree(const std::string &src, const std::string &dst) {
+    if (src == dst) return true;
     DIR *d = opendir(src.c_str());
-    if (!d) return;
-    mkdir(dst.c_str(), 0755);
+    if (!d) return errno == ENOENT;
+    bool complete = true;
+    if (mkdir(dst.c_str(), 0755) && errno != EEXIST) { closedir(d); return false; }
     while (auto *e = readdir(d)) {
         std::string name = e->d_name;
         if (name == "." || name == ".." || name == ".keep") continue;
         auto from = src + "/" + name, to = dst + "/" + name;
         struct stat st;
-        if (lstat(from.c_str(), &st)) continue;
-        if (S_ISDIR(st.st_mode)) { migrate_tree(from, to); continue; }
+        if (lstat(from.c_str(), &st)) { complete = false; continue; }
+        if (S_ISDIR(st.st_mode)) { if (!migrate_tree(from, to)) complete = false; continue; }
         if (!S_ISREG(st.st_mode)) continue;
         FILE *in = fopen(from.c_str(), "rb");
-        if (!in) continue;
+        if (!in) { complete = false; continue; }
         struct stat existing;
         if (!lstat(to.c_str(), &existing)) { fclose(in); continue; }
         // A partial copy must never masquerade as a completed save after power loss.
         auto tmp = to + ".migration-tmp";
         FILE *out = fopen(tmp.c_str(), "wb");
-        if (!out) { fclose(in); continue; }
+        if (!out) { fclose(in); complete = false; continue; }
         char buf[8192];
         size_t n;
         bool ok = true;
@@ -77,10 +83,12 @@ static void migrate_tree(const std::string &src, const std::string &dst) {
         fclose(in);
         if (fflush(out) || fsync(fileno(out))) ok = false;
         if (fclose(out)) ok = false;
-        if (ok && lstat(to.c_str(), &existing) != 0) ok = rename(tmp.c_str(), to.c_str()) == 0;
+        if (ok && lstat(to.c_str(), &existing) != 0) ok = errno == ENOENT && rename(tmp.c_str(), to.c_str()) == 0;
+        if (!ok) complete = false;
         unlink(tmp.c_str());
     }
     closedir(d);
+    return complete;
 }
 void prepare_library() {
     mkdir(library_dir().c_str(), 0755);
@@ -115,12 +123,26 @@ void prepare_library() {
             copy_metadata("/mnt/mmc/.emuhub/emus/pico8");
         }
     }
-    for (const char *name : {"carts", "covers", "cdata"}) {
+    for (const char *name : {"covers", "cdata"}) {
         auto dst = library_dir() + "/" + name;
         mkdir(dst.c_str(), 0755);
         migrate_tree(data_dir() + "/" + name, dst);
         if (data_dir().compare(0, 9, "/mnt/mmc/") == 0)
             migrate_tree(std::string("/mnt/mmc/.pico8/") + name, dst);
+        if (library_dir() == "/mnt/mmc/q2-pico8")
+            migrate_tree(std::string("/mnt/mmc/.emuhub/emus/pico8/") + name, dst);
+    }
+    if (cart_dir() == "/mnt/mmc/ROMs/pico8") mkdir("/mnt/mmc/ROMs", 0755);
+    mkdir(cart_dir().c_str(), 0755);
+    const auto marker = library_dir() + "/.shared-carts-imported";
+    if (cart_dir() == "/mnt/mmc/ROMs/pico8" && access(marker.c_str(), F_OK) != 0) {
+        bool ok = true;
+        for (const auto &root : {library_dir(), data_dir(), std::string("/mnt/mmc/.pico8"),
+                                std::string("/mnt/mmc/.emuhub/emus/pico8")})
+            if (!migrate_tree(root + "/carts", cart_dir())) ok = false;
+        if (ok) write_lines(marker, {"1"});
+    } else if (cart_dir() != "/mnt/mmc/ROMs/pico8") {
+        migrate_tree(data_dir() + "/carts", cart_dir());
     }
 }
 
