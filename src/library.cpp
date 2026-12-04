@@ -117,7 +117,7 @@ void draw_shelf(unsigned now) {
     if (carts.empty()) {
         ui::caption(96, "No carts yet", ui::WHITE, ui::LARGE);
         ui::caption(140, "Copy .p8 or .p8.png carts to", ui::GRAY, ui::SMALL);
-        ui::caption(160, "/.pico8/carts on the SD card,", ui::GRAY, ui::SMALL);
+        ui::caption(160, "/ROMs/pico8 on the SD card,", ui::GRAY, ui::SMALL);
         ui::caption(180, "or open the menu and choose Get Games.", ui::GRAY, ui::SMALL);
     } else {
         int mid = (int)floorf(flow + 0.5f);

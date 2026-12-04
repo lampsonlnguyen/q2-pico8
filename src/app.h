@@ -10,8 +10,8 @@ namespace app {
 const std::string &data_dir();
 const std::string &library_dir();
 void prepare_library();
-std::string cart_dir();   /* data_dir()/carts */
-std::string art_dir();    /* data_dir()/covers */
+std::string cart_dir();   /* shared ROMs/pico8 on device; isolated carts on host */
+std::string art_dir();    /* persistent library_dir()/covers */
 std::string helper();     /* q2-pico8-itch beside the executable */
 void set_exe(const char *argv0);
 /* "Celeste Classic [itch 42].p8.png" -> "Celeste Classic". */
