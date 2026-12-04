@@ -286,7 +286,7 @@ Host::Host(int windowWidth, int windowHeight) {
     (void)windowWidth;
     (void)windowHeight;
     _cartDirectory = app::cart_dir();
-    _logFilePrefix = app::data_dir() + "/";
+    _logFilePrefix = app::library_dir() + "/";
 #ifdef Q2_FAKE08_SMOKE
     _cartDirectory = "tests";
     _logFilePrefix = "/tmp/"; /* Host test uses an authored cartridge, not the SD card. */
@@ -309,7 +309,7 @@ void Host::oneTimeSetup(Audio *audio) {
     audio_credit = 0;
     audio_frames = 0;
     last_frame = q2_millis();
-    mkdir((app::data_dir() + "/cdata").c_str(), 0755);
+    mkdir((app::library_dir() + "/cdata").c_str(), 0755);
 }
 void Host::oneTimeCleanup() {
     opened = false;
@@ -428,7 +428,7 @@ std::vector<std::string> Host::listdirs() {
     return names;
 }
 void Host::overrideLogFilePrefix(const char *path){
-    _logFilePrefix=path?path:app::data_dir()+"/";
+    _logFilePrefix=path?path:app::library_dir()+"/";
 }
 const char *Host::logFilePrefix(){return _logFilePrefix.c_str();}
 std::string Host::customBiosLua(){return _customBiosLua;}
