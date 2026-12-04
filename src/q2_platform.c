@@ -574,9 +574,31 @@ static void band(q2_pixel *base,unsigned page_row,unsigned pitch,unsigned stage,
         for(unsigned y=top;y<top+16;++y)col[Q2_HEIGHT-1-y]=0xff000000u|rgb;
     }
 }
+extern char *getenv(const char *name);
 void q2_debug_stage(unsigned stage,uint32_t rgb,const char *what) {
     /* Stage 1 starts the file afresh, so it holds this launch only. */
-    long fd=sc(SYS_OPEN,(long)"/mnt/mmc/.pico8/startup.txt",
+    char path[1024];
+    const char *dir=getenv("Q2_PICO8_DATA");
+    unsigned len=0;
+    if(dir && *dir) {
+        while(len<sizeof path-13 && dir[len]) { path[len]=dir[len]; ++len; }
+        if(dir[len]) len=0;
+    } else {
+        /* MIPS o32 readlink: locate the executable before C++ path setup. */
+        long n=sc(4085,(long)"/proc/self/exe",(long)path,sizeof path-13,0,0,0);
+        if(n>0 && n<(long)sizeof path-13) {
+            len=(unsigned)n;
+            while(len && path[len-1]!='/') --len;
+            if(len) --len;
+        }
+    }
+    if(!len) {
+        const char *fallback="/mnt/mmc/.pico8";
+        while(*fallback) path[len++]=*fallback++;
+    }
+    const char *suffix="/startup.txt";
+    while((path[len++] = *suffix++)) {}
+    long fd=sc(SYS_OPEN,(long)path,
                O_WRONLY_MIPS|(stage==1?O_TRUNC_MIPS:O_APPEND_MIPS)|O_CREAT_MIPS|O_CLOEXEC,0644,0,0,0);
     if(fd>=0){
         char line[160];
