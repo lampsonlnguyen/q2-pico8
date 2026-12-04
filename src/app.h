@@ -8,6 +8,8 @@
 namespace app {
 /* /mnt/mmc/.pico8 on the Q2 (Q2_PICO8_DATA overrides it for tests). */
 const std::string &data_dir();
+const std::string &library_dir();
+void prepare_library();
 std::string cart_dir();   /* data_dir()/carts */
 std::string art_dir();    /* data_dir()/covers */
 std::string helper();     /* q2-pico8-itch beside the executable */
