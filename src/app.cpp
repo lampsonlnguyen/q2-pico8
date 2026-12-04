@@ -27,7 +27,7 @@ const std::string &data_dir() {
     static std::string dir;
     if (dir.empty()) {
         const char *env = getenv("Q2_PICO8_DATA");
-        dir = env && *env ? env : "/mnt/mmc/.pico8";
+        dir = env && *env ? env : (exe_dir.empty() || exe_dir == "." ? "/mnt/mmc/.pico8" : exe_dir);
     }
     return dir;
 }
