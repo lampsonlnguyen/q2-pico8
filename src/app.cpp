@@ -62,7 +62,11 @@ static void migrate_tree(const std::string &src, const std::string &dst) {
         if (!S_ISREG(st.st_mode)) continue;
         FILE *in = fopen(from.c_str(), "rb");
         if (!in) continue;
-        FILE *out = fopen(to.c_str(), "wbx");
+        struct stat existing;
+        if (!lstat(to.c_str(), &existing)) { fclose(in); continue; }
+        // A partial copy must never masquerade as a completed save after power loss.
+        auto tmp = to + ".migration-tmp";
+        FILE *out = fopen(tmp.c_str(), "wb");
         if (!out) { fclose(in); continue; }
         char buf[8192];
         size_t n;
@@ -73,7 +77,8 @@ static void migrate_tree(const std::string &src, const std::string &dst) {
         fclose(in);
         if (fflush(out) || fsync(fileno(out))) ok = false;
         if (fclose(out)) ok = false;
-        if (!ok) unlink(to.c_str());
+        if (ok && lstat(to.c_str(), &existing) != 0) ok = rename(tmp.c_str(), to.c_str()) == 0;
+        unlink(tmp.c_str());
     }
     closedir(d);
 }
