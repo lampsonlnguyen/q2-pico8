@@ -167,6 +167,7 @@ extern "C" int q2_main(void) {
      * Q2 Pod's process left on fd 1. */
     if (!freopen("/dev/null", "w", stdout)) q2_debug_stage(2, 0xff77a8, "stdout redirect failed");
     app::set_exe(argv ? argv[0] : nullptr);
+    app::prepare_library();
     q2_debug_stage(2, 0xffa300, "stdout and paths ready");
     if (q2_open()) {
         /* On a physical Q2 a framebuffer failure is an actual error.
