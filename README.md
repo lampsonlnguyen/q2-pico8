@@ -41,7 +41,7 @@ playable ZIP.
    everything in `.pico8` except your `carts`, `covers` and `cdata` folders.
 3. Copy `.p8` or `.p8.png` carts into `/q2-pico8/carts/`, or use Get Games.
 
-EmuHub installs the executable in `.emuhub/emus/pico8`; standalone installs use `.pico8`. Both keep carts, covers and saves in the SD card's separate `q2-pico8` folder. Launch the updated player before deleting any old install: existing files are copied into the new library without overwriting destination files.
+EmuHub installs the executable in `.emuhub/emus/pico8`; standalone installs use `.pico8`. Both keep carts, covers, saves, library settings and recent history in the SD card's separate `q2-pico8` folder. itch.io downloads use this same persistent library. Existing library settings and recent history are copied from old installs only when the destination file is absent. Launch the updated player before deleting any old install: existing files are copied into the new library without overwriting destination files.
 4. Open **Library → Games → PICO-8**.
 
 If the app is missing, enable hidden files in your file manager and confirm
