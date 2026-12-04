@@ -177,7 +177,7 @@ extern "C" int q2_main(void) {
     }
     q2_debug_stage(3, 0xffec27, "display and input open");
     /* Logger_Initialize reopens stderr as <data>/pico.log. */
-    Logger_Initialize((app::data_dir() + "/").c_str());
+    Logger_Initialize((app::library_dir() + "/").c_str());
     Logger_Write("q2-pico8 startup: display and input ready\n");
     q2_configure_audio(argc);
     q2_debug_stage(4, 0x00e436, "pico.log open");

@@ -41,8 +41,8 @@ bool loaded_config;
 std::string toast;
 unsigned toast_until, title_since;
 
-std::string config_path() { return app::data_dir() + "/library.cfg"; }
-std::string recent_path() { return app::data_dir() + "/recent.txt"; }
+std::string config_path() { return app::library_dir() + "/library.cfg"; }
+std::string recent_path() { return app::library_dir() + "/recent.txt"; }
 
 void load_config() {
     if (loaded_config) return;

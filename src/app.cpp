@@ -84,6 +84,37 @@ static void migrate_tree(const std::string &src, const std::string &dst) {
 }
 void prepare_library() {
     mkdir(library_dir().c_str(), 0755);
+    // Library metadata belongs with the cartridges, not the executable.
+    // Copy only known user files; do not import binaries or launcher manifests.
+    for (const char *name : {"library.cfg", "recent.txt"}) {
+        auto dst = library_dir() + "/" + name;
+        auto copy_metadata = [&](const std::string &root) {
+            if (root == library_dir()) return;
+            struct stat st;
+            if (!lstat(dst.c_str(), &st)) return;
+            auto src = root + "/" + name;
+            if (lstat(src.c_str(), &st) || !S_ISREG(st.st_mode)) return;
+            FILE *in = fopen(src.c_str(), "rb");
+            if (!in) return;
+            auto tmp = dst + ".migration-tmp";
+            FILE *out = fopen(tmp.c_str(), "wb");
+            if (!out) { fclose(in); return; }
+            char buf[8192]; size_t n; bool ok = true;
+            while ((n = fread(buf, 1, sizeof buf, in)) != 0)
+                if (fwrite(buf, 1, n, out) != n) { ok = false; break; }
+            if (ferror(in)) ok = false;
+            fclose(in);
+            if (fflush(out) || fsync(fileno(out))) ok = false;
+            if (fclose(out)) ok = false;
+            if (ok && lstat(dst.c_str(), &st) != 0) rename(tmp.c_str(), dst.c_str());
+            unlink(tmp.c_str());
+        };
+        copy_metadata(data_dir());
+        if (data_dir().compare(0, 9, "/mnt/mmc/") == 0) {
+            copy_metadata("/mnt/mmc/.pico8");
+            copy_metadata("/mnt/mmc/.emuhub/emus/pico8");
+        }
+    }
     for (const char *name : {"carts", "covers", "cdata"}) {
         auto dst = library_dir() + "/" + name;
         mkdir(dst.c_str(), 0755);
