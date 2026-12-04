@@ -31,8 +31,62 @@ const std::string &data_dir() {
     }
     return dir;
 }
-std::string cart_dir() { return data_dir() + "/carts"; }
-std::string art_dir() { return data_dir() + "/covers"; }
+const std::string &library_dir() {
+    static const std::string dir = [] {
+        const char *env = getenv("Q2_PICO8_LIBRARY");
+        if (env && *env) return std::string(env);
+        const auto &data = data_dir();
+        // Preserve isolated host test directories.
+        if (data.compare(0, 9, "/mnt/mmc/") != 0) return data;
+        return std::string("/mnt/mmc/q2-pico8");
+    }();
+    return dir;
+}
+std::string cart_dir() { return library_dir() + "/carts"; }
+std::string art_dir() { return library_dir() + "/covers"; }
+
+// Copy rather than remove legacy files until the new library is verified.
+// Exclusive creation preserves existing files when both locations contain data.
+static void migrate_tree(const std::string &src, const std::string &dst) {
+    if (src == dst) return;
+    DIR *d = opendir(src.c_str());
+    if (!d) return;
+    mkdir(dst.c_str(), 0755);
+    while (auto *e = readdir(d)) {
+        std::string name = e->d_name;
+        if (name == "." || name == ".." || name == ".keep") continue;
+        auto from = src + "/" + name, to = dst + "/" + name;
+        struct stat st;
+        if (lstat(from.c_str(), &st)) continue;
+        if (S_ISDIR(st.st_mode)) { migrate_tree(from, to); continue; }
+        if (!S_ISREG(st.st_mode)) continue;
+        FILE *in = fopen(from.c_str(), "rb");
+        if (!in) continue;
+        FILE *out = fopen(to.c_str(), "wbx");
+        if (!out) { fclose(in); continue; }
+        char buf[8192];
+        size_t n;
+        bool ok = true;
+        while ((n = fread(buf, 1, sizeof buf, in)) != 0)
+            if (fwrite(buf, 1, n, out) != n) { ok = false; break; }
+        if (ferror(in)) ok = false;
+        fclose(in);
+        if (fflush(out) || fsync(fileno(out))) ok = false;
+        if (fclose(out)) ok = false;
+        if (!ok) unlink(to.c_str());
+    }
+    closedir(d);
+}
+void prepare_library() {
+    mkdir(library_dir().c_str(), 0755);
+    for (const char *name : {"carts", "covers", "cdata"}) {
+        auto dst = library_dir() + "/" + name;
+        mkdir(dst.c_str(), 0755);
+        migrate_tree(data_dir() + "/" + name, dst);
+        if (data_dir().compare(0, 9, "/mnt/mmc/") == 0)
+            migrate_tree(std::string("/mnt/mmc/.pico8/") + name, dst);
+    }
+}
 
 void set_exe(const char *argv0) {
     char buf[512];
