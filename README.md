@@ -39,7 +39,9 @@ playable ZIP.
    [Q2 PICO-8 bridge run](https://github.com/lampsonlnguyen/q2-pico8/actions/workflows/fake08-port.yml).
 2. Extract the ZIP to the root of the microSD card. When upgrading, replace
    everything in `.pico8` except your `carts`, `covers` and `cdata` folders.
-3. Copy `.p8` or `.p8.png` carts into `/.pico8/carts/`, or use Get Games.
+3. Copy `.p8` or `.p8.png` carts into `/q2-pico8/carts/`, or use Get Games.
+
+EmuHub installs the executable in `.emuhub/emus/pico8`; standalone installs use `.pico8`. Both keep carts, covers and saves in the SD card's separate `q2-pico8` folder. Launch the updated player before deleting any old install: existing files are copied into the new library without overwriting destination files.
 4. Open **Library → Games → PICO-8**.
 
 If the app is missing, enable hidden files in your file manager and confirm
@@ -64,7 +66,7 @@ a coloured band on screen (1 red, 2 orange, 3 yellow, 4 green, 5 blue,
 
 The library opens on Cover Flow. Each cart shows its own art: the picture of
 a `.p8.png` cart, or the `__label__` of a `.p8` cart drawn on a cart body. A
-PNG in `/.pico8/covers/` named after the cart file plus `.png` (for example
+PNG in `/q2-pico8/covers/` named after the cart file plus `.png` (for example
 `celeste.p8.png.png`) replaces it; Get Games saves the itch.io cover there.
 
 | Q2 control | Library |
