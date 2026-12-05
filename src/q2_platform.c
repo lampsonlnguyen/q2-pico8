@@ -411,6 +411,12 @@ int q2_open(void) {
            keys>=0?"q2-pico8: GPIO buttons grabbed\n":
            "q2-pico8: Q2 Pod 1.8 button fallback\n");
 #endif
+    /* Take ownership of the currently scanned page before the first flip.
+     * Clear visible pixels only, including the outermost rows/columns.
+     * The previous owner may have left launcher artwork on either page. */
+    for(unsigned x=0;x<Q2_WIDTH;++x)
+        for(unsigned y=0;y<Q2_HEIGHT;++y)
+            memory[(visible+x)*stride+y]=0xff000000u;
     pad_open(); /* failure is nonfatal: native controls still work */
     return 0;
 error:
@@ -614,6 +620,10 @@ void q2_debug_stage(unsigned stage,uint32_t rgb,const char *what) {
         sc(SYS_FSYNC,fd,0,0,0,0,0);
         sc(SYS_CLOSE,fd,0,0,0,0,0);
     }
+    /* Startup logging is always enabled; framebuffer diagnostic stripes are
+     * opt-in, so a launcher or firmware frame is never marked by default. */
+    const char *bands=getenv("Q2_PICO8_DEBUG_BANDS");
+    if(!bands || !text_equal(bands,"1"))return;
     if(memory){
         /* Mapped by q2_open: draw on the page being shown. */
         band(memory,visible,stride,stage,rgb);
