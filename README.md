@@ -57,9 +57,10 @@ at startup. Since v0.4.2-alpha the player runs them itself first thing in
 `main()`.
 
 If it still does not start, look at `.pico8/startup.txt` on the card:
-each startup stage writes a line there, saved immediately, and also flashes
-a coloured band on screen (1 red, 2 orange, 3 yellow, 4 green, 5 blue,
-6 lavender, 7 Cover Flow). The last stage listed is where it stopped.
+each startup stage writes a line there, saved immediately. The last stage
+listed is where it stopped. Set `Q2_PICO8_DEBUG_BANDS=1` to also flash a
+coloured band on screen per stage (1 red, 2 orange, 3 yellow, 4 green,
+5 blue, 6 lavender, 7 Cover Flow); the bands are off by default.
 `q2-pico8/pico.log` has the rest of the detail once stage 4 is reached.
 
 ## Library

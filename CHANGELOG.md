@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.10
+
+- Fix a white line across the middle of the screen after launching PICO-8 (most visible from Emu Hub). It was the stage 7 startup diagnostic band, drawn over the first Cover Flow frame and left there while the library idled. Startup bands are now off unless `Q2_PICO8_DEBUG_BANDS=1`; `startup.txt` logging is unchanged.
+- Clear the screen page inherited from the launcher before the first frame, so none of Emu Hub's or Q2 Pod's artwork shows through.
+
 ## v1.0.7
 
 - Integrate Q2 Pod 1.9.6+ Bluetooth Devices (`DiamondBond/q2-devices`), replacing the standalone Q2-Controller socket with `/tmp/q2-devices.pad` while retaining the raw gamepad report format.
