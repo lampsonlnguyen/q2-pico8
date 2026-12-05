@@ -155,6 +155,8 @@ void set_exe(const char *argv0) {
     exe_dir = slash == std::string::npos ? "." : path.substr(0, slash);
 }
 
+std::string asset_dir() { return exe_dir.empty() ? data_dir() : exe_dir; }
+
 std::string helper() {
     const char *env = getenv("Q2_PICO8_ITCH");
     if (env && *env) return env;

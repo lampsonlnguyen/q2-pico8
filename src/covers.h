@@ -27,7 +27,10 @@ const Cover &get(const std::string &cart, float priority);
 bool pump(unsigned budget_ms);
 bool pending();
 void clear();
-/* Exposed for tests: decode a cart's artwork as get() would. */
+/* Exposed for tests: decode a cart's artwork as get() would (before dressing). */
 bool load(const std::string &cart, Cover &out);
+/* The picture a cart's floppy label (and the insert's screen) shows, unscaled: its itch.io
+ * cover, else its 128x128 label. False when it has none. */
+bool label_art(const std::string &cart, Cover &out);
 }
 #endif

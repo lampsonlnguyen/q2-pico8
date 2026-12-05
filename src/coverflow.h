@@ -13,5 +13,7 @@ void draw(uint32_t *canvas, const Cover &cover, float distance, int offset_y = 0
 bool hit(const Cover &cover, float distance, int x, int y);
 /* Bottom edge of the centred cover's picture (for placing captions). */
 int floor_y();
+/* The centred cover's rectangle: {x, y, w, h}. */
+void centre_rect(const Cover &cover, int rect[4]);
 }
 #endif

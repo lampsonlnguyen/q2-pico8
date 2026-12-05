@@ -68,6 +68,14 @@ void span(const Cover &c, const Pose &p, int *start, int *end) {
 
 int floor_y() { return COVER_TOP + COVER_SIZE; }
 
+void centre_rect(const Cover &c, int rect[4]) {
+    int horizon = COVER_TOP + COVER_SIZE * HORIZON / 100;
+    rect[0] = (WIDTH - (int)c.w) / 2;
+    rect[1] = horizon - (int)c.h * HORIZON / 100;
+    rect[2] = (int)c.w;
+    rect[3] = (int)c.h;
+}
+
 bool hit(const Cover &c, float distance, int x, int y) {
     if (fabsf(distance) >= REACH || !c.w) return false;
     unsigned source;

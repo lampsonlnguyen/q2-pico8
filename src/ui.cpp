@@ -27,7 +27,9 @@ void draw_mask(int x, int y, int width, int height, const unsigned char *mask, u
 }
 } // namespace
 
-uint32_t *canvas() { return q2_canvas(); }
+namespace { uint32_t *target_buffer; }
+uint32_t *canvas() { return target_buffer ? target_buffer : q2_canvas(); }
+void set_target(uint32_t *target) { target_buffer = target; }
 
 uint32_t blend(uint32_t under, uint32_t over, unsigned a) {
     if (a >= 256) return over;
@@ -95,10 +97,7 @@ std::string fit(const std::string &t, Size s, int width) {
 
 void button(int x, int y, int w, int h, const std::string &label, bool enabled, bool focused) {
     fill(x, y, w, h, focused ? ROW_ON : enabled ? BUTTON : BUTTON_OFF);
-    if (focused) {
-        fill(x, y, w, 2, WHITE);
-        fill(x, y + h - 2, w, 2, WHITE);
-    }
+    if (focused) fill(x, y, 4, h, EDGE);
     std::string shown = fit(label, SMALL, w - 8);
     text(x + (w - text_width(shown, SMALL)) / 2, y + (h - 17) / 2, shown,
          enabled ? WHITE : DIM, SMALL, x + 2, x + w - 2);

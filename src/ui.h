@@ -11,13 +11,16 @@ namespace ui {
 enum { W = Q2_WIDTH, H = Q2_HEIGHT };
 enum Size { SMALL, MEDIUM, LARGE };
 
-/* Q2 Pod Cover Flow palette: black shelf, white and gray type. */
-constexpr uint32_t BLACK = 0x000000, WHITE = 0xffffff, GRAY = 0xaaaaaa,
-                   DIM = 0x777777, BUTTON = 0x242424, BUTTON_OFF = 0x141414,
-                   ROW = 0x181818, ROW_ON = 0x393939, GREEN = 0x00e436,
+/* Pocket Boy's frame (after Carbon-66's Q2-PSXEmu): dark greys, the chosen row in PICO-8's
+ * blue with a yellow edge. */
+constexpr uint32_t BLACK = 0x000000, WHITE = 0xffffff, GRAY = 0xa4a5ad,
+                   DIM = 0x777777, BUTTON = 0x2a2b31, BUTTON_OFF = 0x1b1c20,
+                   ROW = 0x24252b, ROW_ON = 0x065ab5, EDGE = 0xffec27, GREEN = 0x00e436,
                    PINK = 0xff77a8, RED = 0xff004d;
 
 uint32_t *canvas();
+/* Draw into another 375x320 buffer instead of the screen's canvas (NULL: back to it). */
+void set_target(uint32_t *target);
 void clear(uint32_t color);
 void fill(int x, int y, int w, int h, uint32_t color);
 /* Blend color over the area with alpha 0..256. */

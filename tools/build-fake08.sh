@@ -81,7 +81,7 @@ for file in "$src/libs/z8lua/"*.c "$src/libs/miniz/"*.c \
     compile_cpp "$file"
 done
 # Q2_GLIBC suppresses the freestanding browser's custom __start.
-for file in src/q2_platform.c src/q2_input.c src/itch.c; do
+for file in src/q2_platform.c src/q2_input.c src/itch.c src/slot.c; do
     name="$(echo "$file" | tr '/.' '__')"
     "$cc" "${flags[@]}" "${sysincludes[@]}" "${includes[@]}" -DQ2_GLIBC -std=gnu11 -c "$file" -o "$out/$name.o"
     objects+=("$out/$name.o")
@@ -119,12 +119,13 @@ sed 's/^name=.*/name=PICO-8/' q2app > "$stage/.pico8/q2app"
 mkdir -p "$stage/.pico8/licenses"
 cp "$src/LICENSE.MD" "$stage/.pico8/FAKE-08-LICENSE.md"
 cp src/FONT-LICENSE "$stage/.pico8/licenses/Liberation-Sans-OFL.txt"
+cp fonts/OFL-Exo2.txt "$stage/.pico8/licenses/Exo2-OFL.txt"
 cp NOTICE.md "$stage/.pico8/licenses/NOTICE.md"
-cp assets/icon.png assets/icon-40.png assets/pane.png "$stage/.pico8/"
+cp assets/icon.png assets/icon-40.png assets/pane.png assets/slot-pc.q2s "$stage/.pico8/"
 cp assets/PICO-8-Icon.txt "$stage/.pico8/licenses/"
-members=(.pico8/icon.png .pico8/icon-40.png .pico8/pane.png .pico8/licenses/PICO-8-Icon.txt
+members=(.pico8/icon.png .pico8/icon-40.png .pico8/pane.png .pico8/slot-pc.q2s .pico8/licenses/PICO-8-Icon.txt
          .pico8/q2app .pico8/q2-pico8 .pico8/carts/.keep .pico8/FAKE-08-LICENSE.md
-         .pico8/licenses/Liberation-Sans-OFL.txt .pico8/licenses/NOTICE.md)
+         .pico8/licenses/Liberation-Sans-OFL.txt .pico8/licenses/Exo2-OFL.txt .pico8/licenses/NOTICE.md)
 
 # itch.io helper for Get Games (Go, cross-built for the Q2's MIPS soft-float
 # user space) and the root certificates it verifies itch.io with.

@@ -21,11 +21,12 @@
 #include "getgames.h"
 #include "logger.h"
 #include "q2_input.h"
+#include "slot.h"
 #include "ui.h"
 #include "wheel_scroll.h"
 
 namespace {
-enum { FRAME_MS = 33, HEADER = 44, TITLE_Y = 234, SUB_Y = 266, HINT_Y = 296,
+enum { FRAME_MS = 33, HEADER = 44, TITLE_Y = 238, SUB_Y = 266, FOOT_TOP = 288,
        MENU_W = 260, MENU_ROW = 44 };
 enum Sort { SORT_TITLE, SORT_RECENT };
 const char *const sort_names[] = {"Title (A-Z)", "Recently played"};
@@ -105,15 +106,68 @@ void select(int index) {
     selected = index;
 }
 
-const char *hint() {
-    return q2_input_full() ? "Centre: play     Play/Pause: menu     Return: exit"
-                           : "Centre: play     Play: menu     Back: exit";
+/* --- the frame: Pocket Boy's (after Carbon-66's Q2-PSXEmu), in PICO-8's colours ---------- */
+constexpr uint32_t BAR = 0x8f9096, BAR_INK = 0x1c1d22, BAR_LINE = 0x5c5d63, FOOT = 0x141518,
+                   HINT_INK = 0xe6e6ea;
+/* PICO-8's logo colours, as the N64 app's bar carries the N64's. */
+const uint32_t stripes[5] = {0xff004d, 0xffa300, 0xffec27, 0x00e436, 0x29adff};
+enum { STRIPE_X = 300, STRIPE_W = 11 };
+
+void stripes_at(int y, int h) {
+    for (int i = 0; i < 5; ++i) ui::fill(STRIPE_X + i * STRIPE_W, y, STRIPE_W, h, stripes[i]);
+}
+
+void body() {   /* dark, a touch lighter at the top */
+    uint32_t *px = ui::canvas();
+    for (int y = 0; y < ui::H; ++y) {
+        uint32_t c = ui::blend(0x2d2e34, 0x17181b, (unsigned)(y * 256 / ui::H));
+        for (int x = 0; x < ui::W; ++x) px[y * ui::W + x] = c;
+    }
+}
+
+void bar(const std::string &count) {
+    ui::fill(0, 0, ui::W, HEADER, BAR);
+    ui::fill(0, HEADER, ui::W, 2, BAR_LINE);
+    stripes_at(0, HEADER);
+    ui::text(18, 9, "PICO-8", BAR_INK, ui::LARGE);
+    if (!count.empty()) ui::text(258 - ui::text_width(count, ui::SMALL), 14, count, BAR_INK, ui::SMALL);
+    for (int i = 0; i < 3; ++i) ui::fill(266 + i * 7, 21, 4, 4, BAR_INK);   /* "...": the menu */
+}
+
+enum Mark { CENTRE, PLAY, BACK };
+/* A control's mark and what it does, from x; returns where the next one goes. */
+int hint_at(int x, Mark mark, const char *what) {
+    const int y = FOOT_TOP + (ui::H - FOOT_TOP) / 2;
+    if (mark == CENTRE)
+        for (int dy = -6; dy <= 6; ++dy) {
+            int half = (int)sqrtf(36.0f - dy * dy);
+            ui::fill(x + 6 - half, y + dy, 2 * half + 1, 1, HINT_INK);
+        }
+    else if (mark == PLAY)
+        for (int dx = 0; dx <= 10; ++dx) ui::fill(x + 1 + dx, y - 6 + dx / 2, 1, 13 - dx / 2 * 2, HINT_INK);
+    else {   /* Return: an arrow pointing back */
+        for (int dx = 0; dx <= 6; ++dx) ui::fill(x + dx, y - dx, 1, 2 * dx + 1, HINT_INK);
+        ui::fill(x + 7, y - 2, 6, 5, HINT_INK);
+    }
+    int tx = x + 18;
+    ui::text(tx, y - 9, what, HINT_INK, ui::SMALL);
+    return tx + ui::text_width(what, ui::SMALL) + 16;
+}
+
+void foot() {
+    ui::fill(0, FOOT_TOP, ui::W, ui::H - FOOT_TOP, FOOT);
+    int x = 20;
+    x = hint_at(x, CENTRE, "Play");
+    x = hint_at(x, PLAY, "Menu");
+    hint_at(x, BACK, "Exit");
+    stripes_at(FOOT_TOP, ui::H - FOOT_TOP);
 }
 
 void draw_shelf(unsigned now) {
     uint32_t *canvas = ui::canvas();
-    ui::clear(ui::BLACK);
+    body();
     covers::begin_frame();
+    std::string count;
     if (carts.empty()) {
         ui::caption(96, "No carts yet", ui::WHITE, ui::LARGE);
         ui::caption(140, "Copy .p8 or .p8.png carts to", ui::GRAY, ui::SMALL);
@@ -131,18 +185,15 @@ void draw_shelf(unsigned now) {
         const std::string &title = carts[std::max(0, std::min((int)carts.size() - 1, mid))].title;
         int overflow = ui::text_width(title, ui::LARGE) - (ui::W - 36);
         ui::caption(TITLE_Y, title, ui::WHITE, ui::LARGE, ui::marquee(overflow, now - title_since));
-        std::string sub = std::to_string(mid + 1) + " of " + std::to_string(carts.size());
-        if (sort_mode == SORT_RECENT) sub += "  -  Recently played";
-        ui::caption(SUB_Y, sub, ui::GRAY, ui::MEDIUM);
+        count = std::to_string(mid + 1) + " / " + std::to_string(carts.size());
+        if (sort_mode == SORT_RECENT) ui::caption(SUB_Y, "Recently played", ui::GRAY, ui::SMALL);
     }
-    ui::fill(0, 0, ui::W, HEADER, ui::BLACK);
-    ui::text(16, 12, "PICO-8", ui::WHITE, ui::MEDIUM);
-    ui::ellipsis(ui::W - 30, 22, ui::GRAY);
-    ui::caption(HINT_Y, hint(), ui::DIM, ui::SMALL);
+    bar(count);
+    foot();
     if (toast_until && (int)(now - toast_until) < 0) {
         int w = std::min(ui::W - 24, ui::text_width(toast, ui::SMALL) + 28);
-        ui::fill((ui::W - w) / 2, HINT_Y - 8, w, 30, 0x242424);
-        ui::caption(HINT_Y - 2, ui::fit(toast, ui::SMALL, w - 16), ui::WHITE, ui::SMALL);
+        ui::fill((ui::W - w) / 2, FOOT_TOP - 34, w, 28, 0x2a2b31);
+        ui::caption(FOOT_TOP - 29, ui::fit(toast, ui::SMALL, w - 16), ui::WHITE, ui::SMALL);
     }
 }
 
@@ -218,6 +269,31 @@ int cover_at(int x, int y) {
     }
     return -1;
 }
+/* --- the disk insert ---------------------------------------------------- */
+void slot_text(uint32_t *target, int x, int y, const char *s, uint32_t ink, int size) {
+    ui::set_target(target);
+    ui::text(x, y, s, ink & 0xffffff, size >= 24 ? ui::LARGE : size >= 20 ? ui::MEDIUM : ui::SMALL);
+    ui::set_target(nullptr);
+}
+int slot_text_width(const char *s, int size) {
+    return ui::text_width(s, size >= 24 ? ui::LARGE : size >= 20 ? ui::MEDIUM : ui::SMALL);
+}
+bool slot_pump() {
+    q2_input in = q2_read_input();
+    return in.pressed || in.touch_began || in.wheel || in.quit;
+}
+
+/* The chosen cart's floppy goes into the computer, from where Cover Flow shows it. */
+void insert(const Cart &cart) {
+    if (!slot_ready()) return;
+    Cover art;
+    bool has_art = covers::label_art(cart.file, art);
+    int rect[4];
+    coverflow::centre_rect(covers::get(cart.file, 0), rect);
+    bool centred = fabsf(flow - (float)selected) < 0.3f;
+    slot_play(has_art ? art.px.data() : nullptr, art.w, art.h, has_art, cart.title.c_str(),
+              centred ? rect : nullptr);
+}
 } // namespace
 
 void library_save_controls() {
@@ -235,6 +311,11 @@ void library_played(const std::string &cart) {
 LibraryChoice library_run(const std::string &keep, const std::string &message) {
     load_config();
     library_save_controls();
+    {
+        static const SlotHost host = {slot_text, slot_text_width, slot_pump};
+        slot_open(app::library_dir().c_str(), &host);
+        slot_open(app::asset_dir().c_str(), &host);
+    }
     covers::set_dirs(app::cart_dir(), app::art_dir());
     scan(keep);
     Logger_Write("library: %zu carts, selected %d\n", carts.size(), selected);
@@ -278,6 +359,7 @@ LibraryChoice library_run(const std::string &keep, const std::string &message) {
             if (in.pressed & Q2_PAUSE) { choice.exit = true; break; }
             if ((in.pressed & Q2_O) && !carts.empty()) {
                 choice.cart = carts[selected].file;
+                insert(carts[selected]);
                 break;
             }
             if (in.touch_began) { drag_x = in.touch_start_x; drag_flow = flow; dragging = false; }
@@ -292,11 +374,12 @@ LibraryChoice library_run(const std::string &keep, const std::string &message) {
             }
             if (in.touch_ended) {
                 if (dragging) dragging = false;
-                else if (in.touch_y < HEADER && in.touch_x > ui::W - 70) { menu = true; focus = 0; }
+                else if (in.touch_y < HEADER && in.touch_x > 250) { menu = true; focus = 0; }   /* the dots and stripes */
                 else {
                     int i = cover_at(in.touch_x, in.touch_y);
                     if (i >= 0 && i == selected && fabsf(flow - (float)selected) < 0.3f) {
                         choice.cart = carts[selected].file;
+                        insert(carts[selected]);
                         break;
                     }
                     if (i >= 0) select(i);

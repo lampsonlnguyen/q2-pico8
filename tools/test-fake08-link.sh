@@ -30,7 +30,7 @@ for file in "$src/libs/z8lua/"*.c "$src/libs/miniz/"*.c \
     g++ -O0 -std=gnu++17 -DQ2_GLIBC -DQ2_FAKE08_SMOKE "${includes[@]}" -c "$file" -o "$out"
     objects+=("$out")
 done
-for file in src/q2_input.c src/itch.c tests/q2_fake08_stub.c; do
+for file in src/q2_input.c src/itch.c src/slot.c tests/q2_fake08_stub.c; do
     out="build/fake08-link/$(echo "$file" | tr '/.' '__').o"
     gcc -O0 -std=gnu11 -DQ2_GLIBC -DQ2_FAKE08_SMOKE "${includes[@]}" -c "$file" -o "$out"
     objects+=("$out")

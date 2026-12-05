@@ -29,7 +29,7 @@ for f in "$src"/libs/z8lua/*.c "$src"/libs/miniz/*.c "$src"/libs/simpleini/*.c; 
     case "${f##*/}" in lua.c|luac.c|ltests.c) continue;; esac
     cc1 "$f" clang++ -x c++ "${flags[@]}" "${cxxflags[@]}" "${inc[@]}"   # upstream builds these as C++
 done
-for f in src/q2_platform.c src/q2_input.c src/itch.c src/crt-q2pp.c; do cc1 "$f" clang "${flags[@]}" -DQ2_GLIBC -std=gnu11 -Wall "${inc[@]}"; done
+for f in src/q2_platform.c src/q2_input.c src/itch.c src/slot.c src/crt-q2pp.c; do cc1 "$f" clang "${flags[@]}" -DQ2_GLIBC -std=gnu11 -Wall "${inc[@]}"; done
 for f in src/fake08_host.cpp src/fake08_main.cpp src/app.cpp src/ui.cpp src/covers.cpp \
          src/coverflow.cpp src/library.cpp src/getgames.cpp; do cc1 "$f" clang++ "${flags[@]}" "${cxxflags[@]}" -DQ2_GLIBC "${inc[@]}"; done
 ld.lld -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 --image-base=0x400000 \
@@ -40,7 +40,7 @@ sed 's/^name=.*/name=PICO-8/' q2app > "$stage/.pico8/q2app"
 : > "$stage/.pico8/carts/.keep"
 cp "$src/LICENSE.MD" "$stage/.pico8/FAKE-08-LICENSE.md"
 mkdir -p "$stage/.pico8/licenses"
-cp assets/icon.png assets/icon-40.png "$stage/.pico8/"
+cp assets/icon.png assets/icon-40.png assets/slot-pc.q2s "$stage/.pico8/"
 cp assets/PICO-8-Icon.txt "$stage/.pico8/licenses/"
 # Get Games helper and notices: see tools/build-fake08.sh, which CI packages.
 (cd "$stage" && zip -q -FS ../q2-pico8.zip .pico8/q2app .pico8/q2-pico8 .pico8/carts/.keep .pico8/FAKE-08-LICENSE.md \

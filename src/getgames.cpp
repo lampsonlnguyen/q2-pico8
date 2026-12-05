@@ -171,10 +171,12 @@ void draw_spinner(int y, unsigned now) {
 }
 
 void draw_list(unsigned now) {
-    ui::clear(ui::BLACK);
-    ui::text(16, 10, "Get Games", ui::WHITE, ui::MEDIUM);
+    ui::clear(0x1b1c20);
+    ui::fill(0, 0, ui::W, 40, 0x8f9096);   /* the library's bar */
+    ui::fill(0, 40, ui::W, 2, 0x5c5d63);
+    ui::text(16, 8, "Get Games", 0x1c1d22, ui::MEDIUM);
     std::string where = "itch.io  -  page " + std::to_string(st.page);
-    ui::text(ui::W - 16 - ui::text_width(where, ui::SMALL), 14, where, ui::GRAY, ui::SMALL);
+    ui::text(ui::W - 16 - ui::text_width(where, ui::SMALL), 12, where, 0x3d3e45, ui::SMALL);
     int rows = row_count();
     if (st.focus < st.scroll) st.scroll = st.focus;
     if (st.focus >= st.scroll + VISIBLE) st.scroll = st.focus - VISIBLE + 1;
@@ -183,6 +185,7 @@ void draw_list(unsigned now) {
         int y = TOP + (row - st.scroll) * ROW;
         bool on = row == st.focus;
         ui::fill(12, y, ui::W - 24, ROW - 5, on ? ui::ROW_ON : ui::ROW);
+        if (on) ui::fill(12, y, 4, ROW - 5, ui::EDGE);
         int g = -1;
         switch (row_kind(row, &g)) {
         case R_SORT:

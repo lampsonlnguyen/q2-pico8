@@ -65,9 +65,10 @@ jobs:
                       src/library.cpp src/getgames.cpp; do
             g++ -std=c++17 -Wall -Wextra -Werror -DQ2_GLIBC -fsyntax-only \
               -Isrc -I/tmp/fake-08/source -I/tmp/fake-08/libs/z8lua \
-              -I/tmp/fake-08/libs/lodepng "$file"
+              -I/tmp/fake-08/libs/miniz -I/tmp/fake-08/libs/lodepng "$file"
           done
           gcc -std=gnu11 -Wall -Wextra -Werror -fsyntax-only src/itch.c
+          gcc -std=gnu11 -Wall -Wextra -Werror -fsyntax-only -Isrc src/slot.c
       - name: Link the full FAKE-08 game engine against Q2 host ABI
         run: FAKE08_SRC=/tmp/fake-08 bash tools/test-fake08-link.sh
       - name: Run host Q2 gameplay, input, rendering and audio regression tests
@@ -180,6 +181,7 @@ jobs:
           unzip -p dist/q2-pico8.zip .pico8/q2app | grep -Fx 'name=PICO-8'
           unzip -p dist/q2-pico8.zip .pico8/q2-pico8 | cmp - dist/player/.pico8/q2-pico8
           unzip -p dist/q2-pico8.zip .pico8/pane.png | cmp - assets/pane.png
+          unzip -p dist/q2-pico8.zip .pico8/slot-pc.q2s | cmp - assets/slot-pc.q2s
           for member in .pico8/icon.png .pico8/icon-40.png .pico8/pane.png .pico8/licenses/PICO-8-Icon.txt \
                         .pico8/q2-pico8-itch .pico8/itch-ca.pem .pico8/licenses/NOTICE.md \
                         .pico8/licenses/Liberation-Sans-OFL.txt .pico8/licenses/Go.txt; do
