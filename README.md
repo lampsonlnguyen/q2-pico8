@@ -1,4 +1,6 @@
 # PICO-8 player for Q2 Pod
+
+**Storage update:** On-device ROMs now live in `.emuhub/ROMs/pico8` and persistent data in `.emuhub/q2-pico8/`, even when launched standalone. Run the updated EmuHub first to migrate the earlier root-level ROMs and data folders; retain backups and resolve conflicting files manually. No additional stable release is implied by this source change.
 <img width="420" height="108" alt="image" src="https://github.com/user-attachments/assets/440a4364-1006-4d70-ba79-99301a809555" />
 
 
@@ -39,9 +41,9 @@ playable ZIP.
    [Q2 PICO-8 bridge run](https://github.com/lampsonlnguyen/q2-pico8/actions/workflows/fake08-port.yml).
 2. Extract the ZIP to the root of the microSD card. When upgrading, replace
    only packaged files in `.pico8`; retain legacy `carts`, `covers`, `cdata`, `library.cfg` and `recent.txt` until migration is verified.
-3. Copy `.p8` or `.p8.png` carts into `/ROMs/pico8/`, or use Get Games.
+3. Copy `.p8` or `.p8.png` carts into `/.emuhub/ROMs/pico8/`, or use Get Games.
 
-EmuHub installs the executable in `.emuhub/emus/pico8`; standalone installs use `.pico8`. Both use the SD card's shared `ROMs/pico8` cartridge folder; covers, saves, library settings and recent history remain in `q2-pico8`. Existing cartridges from the old library and standalone or EmuHub installation are copied without replacing destination files; the original files remain as backups. itch.io downloads use this same persistent library. Existing library settings and recent history are copied from old installs only when the destination file is absent. Launch the updated player before deleting any old install: existing files are copied into the new library without overwriting destination files.
+EmuHub installs the executable in `.emuhub/emus/pico8`; standalone installs use `.pico8`. Both use the SD card's shared `.emuhub/ROMs/pico8` cartridge folder; covers, saves, library settings and recent history remain in `.emuhub/q2-pico8`. Existing cartridges from the old library and standalone or EmuHub installation are copied without replacing destination files; the original files remain as backups. itch.io downloads use this same persistent library. Existing library settings and recent history are copied from old installs only when the destination file is absent. Launch the updated player before deleting any old install: existing files are copied into the new library without overwriting destination files.
 4. Open **Library → Games → PICO-8**.
 
 If the app is missing, enable hidden files in your file manager and confirm
@@ -61,13 +63,13 @@ each startup stage writes a line there, saved immediately. The last stage
 listed is where it stopped. Set `Q2_PICO8_DEBUG_BANDS=1` to also flash a
 coloured band on screen per stage (1 red, 2 orange, 3 yellow, 4 green,
 5 blue, 6 lavender, 7 Cover Flow); the bands are off by default.
-`q2-pico8/pico.log` has the rest of the detail once stage 4 is reached.
+`.emuhub/q2-pico8/pico.log` has the rest of the detail once stage 4 is reached.
 
 ## Library
 
 The library opens on Cover Flow. Each cart shows its own art: the picture of
 a `.p8.png` cart, or the `__label__` of a `.p8` cart drawn on a cart body. A
-PNG in `/q2-pico8/covers/` named after the cart file plus `.png` (for example
+PNG in `/.emuhub/q2-pico8/covers/` named after the cart file plus `.png` (for example
 `celeste.p8.png.png`) replaces it; Get Games saves the itch.io cover there.
 
 | Q2 control | Library |
