@@ -39,14 +39,14 @@ const std::string &library_dir() {
         const auto &data = data_dir();
         // Preserve isolated host test directories.
         if (data.compare(0, 9, "/mnt/mmc/") != 0) return data;
-        return std::string("/mnt/mmc/q2-pico8");
+        return std::string("/mnt/mmc/.emuhub/q2-pico8");
     }();
     return dir;
 }
 std::string cart_dir() {
     const char *env = getenv("Q2_PICO8_ROMS");
     if (env && *env) return env;
-    return library_dir() == "/mnt/mmc/q2-pico8" ? "/mnt/mmc/ROMs/pico8" : library_dir() + "/carts";
+    return library_dir() == "/mnt/mmc/.emuhub/q2-pico8" ? "/mnt/mmc/.emuhub/ROMs/pico8" : library_dir() + "/carts";
 }
 std::string art_dir() { return library_dir() + "/covers"; }
 
@@ -91,6 +91,7 @@ static bool migrate_tree(const std::string &src, const std::string &dst) {
     return complete;
 }
 void prepare_library() {
+    if (library_dir() == "/mnt/mmc/.emuhub/q2-pico8") mkdir("/mnt/mmc/.emuhub", 0755);
     mkdir(library_dir().c_str(), 0755);
     // Library metadata belongs with the cartridges, not the executable.
     // Copy only known user files; do not import binaries or launcher manifests.
@@ -129,19 +130,19 @@ void prepare_library() {
         migrate_tree(data_dir() + "/" + name, dst);
         if (data_dir().compare(0, 9, "/mnt/mmc/") == 0)
             migrate_tree(std::string("/mnt/mmc/.pico8/") + name, dst);
-        if (library_dir() == "/mnt/mmc/q2-pico8")
+        if (library_dir() == "/mnt/mmc/.emuhub/q2-pico8")
             migrate_tree(std::string("/mnt/mmc/.emuhub/emus/pico8/") + name, dst);
     }
-    if (cart_dir() == "/mnt/mmc/ROMs/pico8") mkdir("/mnt/mmc/ROMs", 0755);
+    if (cart_dir() == "/mnt/mmc/.emuhub/ROMs/pico8") mkdir("/mnt/mmc/.emuhub/ROMs", 0755);
     mkdir(cart_dir().c_str(), 0755);
     const auto marker = library_dir() + "/.shared-carts-imported";
-    if (cart_dir() == "/mnt/mmc/ROMs/pico8" && access(marker.c_str(), F_OK) != 0) {
+    if (cart_dir() == "/mnt/mmc/.emuhub/ROMs/pico8" && access(marker.c_str(), F_OK) != 0) {
         bool ok = true;
         for (const auto &root : {library_dir(), data_dir(), std::string("/mnt/mmc/.pico8"),
                                 std::string("/mnt/mmc/.emuhub/emus/pico8")})
             if (!migrate_tree(root + "/carts", cart_dir())) ok = false;
         if (ok) write_lines(marker, {"1"});
-    } else if (cart_dir() != "/mnt/mmc/ROMs/pico8") {
+    } else if (cart_dir() != "/mnt/mmc/.emuhub/ROMs/pico8") {
         migrate_tree(data_dir() + "/carts", cart_dir());
     }
 }
