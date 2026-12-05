@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.0
 
 - Cover Flow shows each cart as a 3.5" floppy with its label (the cart's label, or its itch.io cover). Playing one plays a disk insert from Lam's render of a home computer: the floppy appears on the monitor, turns round, is laid down in front of the drive and slides in; the power light comes on and the monitor shows the game's picture while it loads. Any press skips it. The scene is `assets/slot-pc.q2s`, built by `tools/make-disk-scene.py`, in Pocket Boy's scene format; the backdrop follows the Q2 Pod theme.
 - The library takes Pocket Boy's frame (after Carbon-66's Q2-PSXEmu): a grey title bar with PICO-8's colours as stripes, the count beside the menu dots, a dark body, a hint bar (Play, Menu, Exit) and Exo 2 type. Menus and Get Games mark the chosen row in PICO-8 blue with a yellow edge.
