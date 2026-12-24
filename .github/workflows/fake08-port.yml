@@ -252,7 +252,8 @@ jobs:
             unzip -p "$asset" .pico8/q2app | grep -Fx 'name=PICO-8'
           done
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            # Fails if the file is already there: a published file is never replaced.
+            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
           else
             flags=()
             case "$TAG" in
