@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Get Games: updated the web page parser (`golang.org/x/net` 0.50.0), so a badly made page can no longer hang it in two known ways.
+
 ## v1.1.0
 
 - Cover Flow shows each cart as a 3.5" floppy with its label (the cart's label, or its itch.io cover). Playing one plays a disk insert from Lam's render of a home computer: the floppy appears on the monitor, turns round, is laid down in front of the drive and slides in; the power light comes on and the monitor shows the game's picture while it loads. Any press skips it. The scene is `assets/slot-pc.q2s`, built by `tools/make-disk-scene.py`, in Pocket Boy's scene format; the backdrop follows the Q2 Pod theme.
