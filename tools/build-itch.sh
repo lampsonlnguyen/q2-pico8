@@ -1,6 +1,6 @@
 #!/bin/sh
 # Cross-build the Get Games helper for the Q2 (from Pocket Boy's build-itch.sh).
-#   sh tools/build-itch.sh <output path>     (Go 1.23 or later; packages vendored)
+#   sh tools/build-itch.sh <output path>     (Go 1.24 or later; packages vendored)
 set -eu
 out=${1:?Pass the destination for q2-pico8-itch}
 case $out in /*) ;; *) out=$PWD/$out ;; esac
