@@ -24,6 +24,7 @@
 #include "fake08_session.h"
 #include "app.h"
 #include "ui.h"
+#include "q2_lang.h"
 #include "wheel_scroll.h"
 #include "q2_input.h"
 
@@ -225,16 +226,16 @@ bool game_menu() {
                 music_mode ? "Audio source: Q2 Music" : "Audio source: Game", "Back"};
             const auto labels = main ? main_labels : display ? display_labels : audio_labels;
             ui::clear(ui::BLACK);
-            ui::caption(16, main ? "Menu" : display ? "Display and controls" : "Audio",
+            ui::message(16, q2l_text(main ? "Menu" : display ? "Display and controls" : "Audio"),
                         ui::WHITE, ui::LARGE);
             for (int i = 0; i < count; ++i) {
                 bool enabled = audio_bridge || (main ? i != 1 : display || i != 1);
-                ui::button(left, top + i * row, width, row - 4, labels[i], enabled, i == focus);
+                ui::button(left, top + i * row, width, row - 4, q2l_text(labels[i]), enabled, i == focus);
             }
-            if (*status) ui::caption(303, status, ui::WHITE, ui::SMALL);
+            if (*status) ui::message(303, q2l_text(status), ui::WHITE, ui::SMALL);
             else if (display) {
-                ui::caption(218, "Return / Play: Up / Down", ui::GRAY, ui::SMALL);
-                ui::caption(242, "Previous / Next: Left / Right", ui::GRAY, ui::SMALL);
+                ui::message(218, q2l_text("Return / Play: Up / Down"), ui::GRAY, ui::SMALL);
+                ui::message(242, q2l_text("Previous / Next: Left / Right"), ui::GRAY, ui::SMALL);
             }
             q2_present_canvas();
             dirty = false;

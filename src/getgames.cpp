@@ -20,6 +20,7 @@
 #include "itch.h"
 #include "q2_input.h"
 #include "ui.h"
+#include "q2_lang.h"
 #include "wheel_scroll.h"
 
 namespace {
@@ -111,7 +112,8 @@ void load_page() {
     }
     if (start(CATALOG, {"list", price_keys[st.price], sort_keys[st.sort],
                         std::to_string(st.page), ""}))
-        st.status = "Checking itch.io page " + std::to_string(st.page) + "...";
+        st.status = q2l_on() ? q2l_text("Checking itch.io...") + (" " + std::to_string(st.page))
+                             : "Checking itch.io page " + std::to_string(st.page) + "...";
     else {
         st.status = "Could not start the itch.io helper";
         st.status_error = true;
@@ -174,8 +176,8 @@ void draw_list(unsigned now) {
     ui::clear(0x1b1c20);
     ui::fill(0, 0, ui::W, 40, 0x8f9096);   /* the library's bar */
     ui::fill(0, 40, ui::W, 2, 0x5c5d63);
-    ui::text(16, 8, "Get Games", 0x1c1d22, ui::MEDIUM);
-    std::string where = "itch.io  -  page " + std::to_string(st.page);
+    ui::label(16, 8, q2l_text("Get Games"), 0x1c1d22, ui::MEDIUM, 190);
+    std::string where = std::string("itch.io  -  ") + q2l_text("page ") + std::to_string(st.page);
     ui::text(ui::W - 16 - ui::text_width(where, ui::SMALL), 12, where, 0x3d3e45, ui::SMALL);
     int rows = row_count();
     if (st.focus < st.scroll) st.scroll = st.focus;
@@ -189,19 +191,19 @@ void draw_list(unsigned now) {
         int g = -1;
         switch (row_kind(row, &g)) {
         case R_SORT:
-            ui::text(24, y + 11, std::string("Sort: ") + sort_names[st.sort], ui::WHITE, ui::SMALL);
+            ui::text(24, y + 11, std::string(q2l_text("Sort: ")) + q2l_text(sort_names[st.sort]), ui::WHITE, ui::SMALL);
             break;
         case R_PRICE:
-            ui::text(24, y + 11, std::string("Price: ") + price_names[st.price], ui::WHITE, ui::SMALL);
+            ui::text(24, y + 11, std::string(q2l_text("Price: ")) + q2l_text(price_names[st.price]), ui::WHITE, ui::SMALL);
             break;
         case R_NEXT:
-            ui::text(24, y + 11, "Next page", ui::WHITE, ui::SMALL);
+            ui::text(24, y + 11, q2l_text("Next page"), ui::WHITE, ui::SMALL);
             break;
         case R_PREV:
-            ui::text(24, y + 11, "Previous page", ui::WHITE, ui::SMALL);
+            ui::text(24, y + 11, q2l_text("Previous page"), ui::WHITE, ui::SMALL);
             break;
         case R_RETRY:
-            ui::text(24, y + 11, "Try again", ui::WHITE, ui::SMALL);
+            ui::text(24, y + 11, q2l_text("Try again"), ui::WHITE, ui::SMALL);
             break;
         case R_GAME: {
             const ItchGame &game = st.games[g];
@@ -209,10 +211,10 @@ void draw_list(unsigned now) {
             int right = ui::W - 24 - (have ? 70 : 0);
             ui::text(24, y + 3, ui::fit(ui::ascii(game.title), ui::SMALL, right - 24), ui::WHITE,
                      ui::SMALL, 0, right);
-            std::string line = ui::ascii(game.creator) + "  -  " + ui::ascii(game.price);
+            std::string line = ui::ascii(game.creator) + "  -  " + q2l_text(ui::ascii(game.price).c_str());
             if (game.web) line += "  -  Web";
             ui::text(24, y + 21, ui::fit(line, ui::SMALL, right - 24), ui::GRAY, ui::SMALL, 0, right);
-            if (have) ui::text(ui::W - 86, y + 11, "Installed", ui::GREEN, ui::SMALL);
+            if (have) ui::label(ui::W - 86, y + 11, q2l_text("Installed"), ui::GREEN, ui::SMALL, 70);
             break;
         }
         }
@@ -221,16 +223,16 @@ void draw_list(unsigned now) {
     int y = TOP + 3 * ROW + 16;
     if (st.job == CATALOG) {
         y = TOP + 2 * ROW + 30;
-        ui::caption(y, st.status, ui::WHITE, ui::SMALL);
-        ui::caption(y + 22, "Verifying downloadable carts can take a while", ui::DIM, ui::SMALL);
+        ui::message(y, st.status, ui::WHITE, ui::SMALL);
+        ui::message(y + 22, q2l_text("Verifying downloadable carts can take a while"), ui::DIM, ui::SMALL);
         draw_spinner(y + 56, now);
-        ui::caption(y + 82, "Return: cancel", ui::DIM, ui::SMALL);
+        ui::message(y + 82, q2l_text("Return: cancel"), ui::DIM, ui::SMALL);
     } else if (st.games.empty()) {
         if (!st.status_error) y = TOP + 2 * ROW + 30;
-        ui::caption(y, ui::fit(st.status, ui::SMALL, ui::W - 40),
+        ui::message(y, q2l_on() ? q2l_text(st.status.c_str()) : ui::fit(st.status, ui::SMALL, ui::W - 40),
                     st.status_error ? ui::PINK : ui::WHITE, ui::SMALL);
         if (!st.status_error)
-            ui::caption(y + 24, "Try another page, sort or price", ui::DIM, ui::SMALL);
+            ui::message(y + 24, q2l_text("Try another page, sort or price"), ui::DIM, ui::SMALL);
     }
 }
 
@@ -242,22 +244,23 @@ void draw_detail(unsigned now) {
     ui::shade(0, 0, ui::W, ui::H, ui::BLACK, 220);
     ui::fill(12, 24, ui::W - 24, ui::H - 40, 0x121212);
     ui::text(28, 36, ui::fit(ui::ascii(g.title), ui::MEDIUM, ui::W - 56), ui::WHITE, ui::MEDIUM);
-    ui::text(28, 66, ui::fit("by " + ui::ascii(g.creator), ui::SMALL, ui::W - 56), ui::GRAY, ui::SMALL);
-    ui::text(28, 86, ui::ascii(g.price), free_game(g) ? ui::GREEN : ui::WHITE, ui::SMALL);
+    ui::text(28, 66, ui::fit((q2l_on() ? "" : "by ") + ui::ascii(g.creator), ui::SMALL, ui::W - 56), ui::GRAY, ui::SMALL);
+    ui::text(28, 86, q2l_text(ui::ascii(g.price).c_str()), free_game(g) ? ui::GREEN : ui::WHITE, ui::SMALL);
     const char *note = g.web ? "Browser game: saved as a .p8.png cart" : "Downloadable PICO-8 cart";
     if (!free_game(g)) note = "Paid: buy it on itch.io, then copy the cart over";
-    ui::text(28, 106, note, ui::DIM, ui::SMALL);
+    ui::label(28, 106, q2l_text(note), ui::DIM, ui::SMALL, ui::W - 56);
     if (st.job == DOWNLOAD) {
-        ui::text(28, 132, "Downloading...", ui::WHITE, ui::SMALL);
+        ui::text(28, 132, q2l_text("Downloading..."), ui::WHITE, ui::SMALL);
         draw_spinner(138, now);
     } else if (!st.message.empty()) {
-        ui::text(28, 132, ui::fit(st.message, ui::SMALL, ui::W - 56), ui::WHITE, ui::SMALL);
+        if (q2l_on()) ui::label(28, 132, q2l_text(st.message.c_str()), ui::WHITE, ui::SMALL, ui::W - 56);
+        else ui::text(28, 132, ui::fit(st.message, ui::SMALL, ui::W - 56), ui::WHITE, ui::SMALL);
     }
     bool have = installed(g);
     const char *labels[] = {have ? "Installed" : "Download", "View on itch.io", "Back"};
     bool enabled[] = {free_game(g) && !have && st.job == NONE, true, true};
     for (int i = 0; i < D_COUNT; ++i)
-        ui::button(40, detail_y(i), ui::W - 80, 38, labels[i], enabled[i], st.detail_focus == i);
+        ui::button(40, detail_y(i), ui::W - 80, 38, q2l_text(labels[i]), enabled[i], st.detail_focus == i);
 }
 
 void draw_qr() {
@@ -270,7 +273,7 @@ void draw_qr() {
     for (int y = 0; y < n; ++y)
         for (int x = 0; x < n; ++x)
             if (st.qr[y][x]) ui::fill(x0 + (x + 4) * module, y0 + (y + 4) * module, module, module, ui::BLACK);
-    ui::caption(y0 + size + 10, "Scan to open on your phone", ui::WHITE, ui::SMALL);
+    ui::message(y0 + size + 10, q2l_text("Scan to open on your phone"), ui::WHITE, ui::SMALL);
     ui::caption(y0 + size + 30, ui::fit(ui::ascii(g.url), ui::SMALL, ui::W - 30), ui::GRAY, ui::SMALL);
 }
 

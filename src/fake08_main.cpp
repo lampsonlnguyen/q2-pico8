@@ -19,6 +19,7 @@
 #include "app.h"
 #include "library.h"
 #include "ui.h"
+#include "q2_lang.h"
 
 #include "host.h"
 #include "vm.h"
@@ -74,7 +75,7 @@ std::vector<std::string> wrap(const std::string &text, int width) {
         else { lines.push_back(line); line = word; }
         word.clear();
     };
-    for (char c : ui::ascii(text)) {
+    for (char c : text) {
         if (c == ' ' || c == '\n') {
             flush_word();
             if (c == '\n' && !line.empty()) { lines.push_back(line); line.clear(); }
@@ -88,12 +89,12 @@ std::vector<std::string> wrap(const std::string &text, int width) {
 /* The cart failed to load: show why until Centre, Return or 60 s. */
 void show_cart_error(const std::string &cart, const std::string &error) {
     ui::clear(ui::BLACK);
-    ui::caption(28, "This cart could not start", ui::WHITE, ui::LARGE);
+    ui::message(28, q2l_text("This cart could not start"), ui::WHITE, ui::LARGE);
     ui::caption(64, ui::fit(ui::ascii(app::title_of(cart)), ui::MEDIUM, ui::W - 40), ui::GRAY, ui::MEDIUM);
-    std::vector<std::string> lines = wrap(error.empty() ? "Unknown error" : error, ui::W - 48);
+    std::vector<std::string> lines = wrap(error.empty() ? q2l_text("Unknown error") : ui::ascii(error), ui::W - 48);
     for (size_t i = 0; i < lines.size() && i < 9; ++i)
         ui::text(24, 104 + (int)i * 20, lines[i], ui::PINK, ui::SMALL);
-    ui::caption(292, "Centre or Return: back to the library", ui::DIM, ui::SMALL);
+    ui::message(292, q2l_text("Centre or Return: back to the library"), ui::DIM, ui::SMALL);
     unsigned start = q2_millis();
     while (true) {
         q2_present_canvas(); /* keeps presenting, as the game would */
@@ -168,6 +169,7 @@ extern "C" int q2_main(void) {
     if (!freopen("/dev/null", "w", stdout)) q2_debug_stage(2, 0xff77a8, "stdout redirect failed");
     app::set_exe(argv ? argv[0] : nullptr);
     app::prepare_library();
+    (void)q2l_init_app();   /* the language Q2 Pod is set to; English without one */
     q2_debug_stage(2, 0xffa300, "stdout and paths ready");
     if (q2_open()) {
         /* On a physical Q2 a framebuffer failure is an actual error.
@@ -197,7 +199,7 @@ extern "C" int q2_main(void) {
          * real hardware the screen and pico.log identify how far we got. */
         ui::clear(ui::BLACK);
         ui::caption(85, "PICO-8", ui::WHITE, ui::LARGE);
-        ui::caption(137, "Opening game library...", ui::GRAY, ui::MEDIUM);
+        ui::message(137, q2l_text("Opening game library..."), ui::GRAY, ui::MEDIUM);
         q2_present_canvas();
         q2_debug_stage(5, 0x29adff, "first frame presented");
         Logger_Write("q2-pico8 startup: first framebuffer frame submitted\n");

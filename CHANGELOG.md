@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0
+
+- The menus show the language Q2 Pod is set to, in 33 languages. The translations are part of the app (`lang/`); games keep their own language.
+- A damaged console scene is refused instead of reading or writing past its picture, and Cover Flow's covers leave memory before a game starts.
+- Get Games: `golang.org/x/net` 0.65.0, `golang.org/x/image` 0.49.0 and Go 1.26.
+
 ## v1.1.1
 
 - Get Games: updated the web page parser (`golang.org/x/net` 0.50.0), so a badly made page can no longer hang it in two known ways.

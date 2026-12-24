@@ -42,7 +42,7 @@ for file in src/fake08_host.cpp src/fake08_main.cpp src/app.cpp src/ui.cpp src/c
             src/coverflow.cpp src/library.cpp src/getgames.cpp; do
     compile g++ "$file" -std=gnu++17 -fno-rtti -Wall -Wextra -Werror
 done
-for file in src/q2_input.c src/itch.c src/slot.c; do
+for file in src/q2_input.c src/itch.c src/slot.c src/q2_lang.c; do
     compile gcc "$file" -std=gnu11 -Wall -Wextra -Werror
 done
 compile gcc tests/host_q2_sim/q2_sim_platform.c -std=gnu11

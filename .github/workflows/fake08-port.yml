@@ -15,13 +15,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+      - name: Languages (every text in each, and a damaged file is refused)
+        run: |
+          python3 tools/langpack.py check
+          cc -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc tests/lang_check.c src/q2_lang.c -o /tmp/lang-check
+          /tmp/lang-check lang
       - name: Install native and MIPS tools
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld gcc g++ make unzip zip file libpng-dev python3-numpy python3-pil
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.26'
           cache: false
       - name: Vet and test the itch.io helper
         working-directory: src/itch-helper
@@ -133,7 +138,7 @@ jobs:
           test -f /tmp/gcc8/usr/lib/gcc/mipsel-linux-gnu/8/libstdc++.a
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.26'
           cache: false
       - name: Cross-compile real FAKE-08 engine and the itch.io helper for Q2
         env:

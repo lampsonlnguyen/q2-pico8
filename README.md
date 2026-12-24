@@ -305,3 +305,8 @@ to their authors' licenses.
 Q2 adapter: GPL-3.0-or-later. It includes code adapted from Pocket Boy
 (GPL-2.0-or-later) and ships third-party notices listed in `NOTICE.md`.
 No cartridge or PICO-8 proprietary assets are bundled.
+
+## Languages
+
+The menus show the language Q2 Pod is set to, in 33 languages. The translations are part of the app; see
+[lang/README.md](lang/README.md) to correct one.

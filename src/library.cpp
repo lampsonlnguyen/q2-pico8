@@ -23,6 +23,7 @@
 #include "q2_input.h"
 #include "slot.h"
 #include "ui.h"
+#include "q2_lang.h"
 #include "wheel_scroll.h"
 
 namespace {
@@ -150,6 +151,7 @@ int hint_at(int x, Mark mark, const char *what) {
         ui::fill(x + 7, y - 2, 6, 5, HINT_INK);
     }
     int tx = x + 18;
+    if (q2l_on()) return ui::label(tx, y - 9, q2l_text(what), HINT_INK, ui::SMALL, 62) + 12;
     ui::text(tx, y - 9, what, HINT_INK, ui::SMALL);
     return tx + ui::text_width(what, ui::SMALL) + 16;
 }
@@ -169,10 +171,10 @@ void draw_shelf(unsigned now) {
     covers::begin_frame();
     std::string count;
     if (carts.empty()) {
-        ui::caption(96, "No carts yet", ui::WHITE, ui::LARGE);
-        ui::caption(140, "Copy .p8 or .p8.png carts to", ui::GRAY, ui::SMALL);
-        ui::caption(160, "/ROMs/pico8 on the SD card,", ui::GRAY, ui::SMALL);
-        ui::caption(180, "or open the menu and choose Get Games.", ui::GRAY, ui::SMALL);
+        ui::message(96, q2l_text("No carts yet"), ui::WHITE, ui::LARGE);
+        ui::message(140, q2l_text("Copy .p8 or .p8.png carts to"), ui::GRAY, ui::SMALL);
+        ui::message(160, ".emuhub/ROMs/pico8", ui::GRAY, ui::SMALL);
+        ui::message(180, q2l_text("or open the menu and choose Get Games."), ui::GRAY, ui::SMALL);
     } else {
         int mid = (int)floorf(flow + 0.5f);
         int left = std::max(0, mid - 4), right = std::min((int)carts.size() - 1, mid + 4);
@@ -186,7 +188,7 @@ void draw_shelf(unsigned now) {
         int overflow = ui::text_width(title, ui::LARGE) - (ui::W - 36);
         ui::caption(TITLE_Y, title, ui::WHITE, ui::LARGE, ui::marquee(overflow, now - title_since));
         count = std::to_string(mid + 1) + " / " + std::to_string(carts.size());
-        if (sort_mode == SORT_RECENT) ui::caption(SUB_Y, "Recently played", ui::GRAY, ui::SMALL);
+        if (sort_mode == SORT_RECENT) ui::message(SUB_Y, q2l_text("Recently played"), ui::GRAY, ui::SMALL);
     }
     bar(count);
     foot();
@@ -202,11 +204,11 @@ enum MenuItem { M_GET, M_SORT, M_CONTROLS, M_REFRESH, M_EXIT, M_COUNT };
 
 std::string menu_label(int i) {
     switch (i) {
-    case M_GET: return "Get Games from itch.io";
-    case M_SORT: return std::string("Sort: ") + sort_names[sort_mode];
-    case M_CONTROLS: return q2_overlay_visible() ? "Touch controls: Shown" : "Touch controls: Hidden";
-    case M_REFRESH: return "Refresh carts and covers";
-    default: return "Exit to Q2 Pod";
+    case M_GET: return q2l_text("Get Games from itch.io");
+    case M_SORT: return std::string(q2l_text("Sort: ")) + q2l_text(sort_names[sort_mode]);
+    case M_CONTROLS: return q2l_text(q2_overlay_visible() ? "Touch controls: Shown" : "Touch controls: Hidden");
+    case M_REFRESH: return q2l_text("Refresh carts and covers");
+    default: return q2l_text("Exit to Q2 Pod");
     }
 }
 int menu_top() { return (ui::H - M_COUNT * MENU_ROW) / 2 + 10; }
@@ -214,7 +216,7 @@ int menu_top() { return (ui::H - M_COUNT * MENU_ROW) / 2 + 10; }
 void draw_menu(int focus) {
     ui::shade(0, 0, ui::W, ui::H, ui::BLACK, 190);
     int x = (ui::W - MENU_W) / 2, top = menu_top();
-    ui::text(x, top - 34, "Menu", ui::WHITE, ui::MEDIUM);
+    ui::text(x, top - 34, q2l_text("Menu"), ui::WHITE, ui::MEDIUM);
     for (int i = 0; i < M_COUNT; ++i)
         ui::button(x, top + i * MENU_ROW, MENU_W, MENU_ROW - 6, menu_label(i), true, i == focus);
 }
@@ -235,7 +237,7 @@ bool activate(int item, LibraryChoice &choice) {
         scan(added.empty() ? keep : added);
         if (!added.empty()) {
             Logger_Write("library: added %s\n", added.c_str());
-            notify("Added " + ui::ascii(app::title_of(added)));
+            notify(q2l_text("Added ") + ui::ascii(app::title_of(added)));
         }
         return false;
     }
@@ -250,7 +252,8 @@ bool activate(int item, LibraryChoice &choice) {
         return false;
     case M_REFRESH:
         scan(keep);
-        notify(std::to_string(carts.size()) + (carts.size() == 1 ? " cart" : " carts"));
+        if (q2l_on()) notify(q2l_text("Carts: ") + std::to_string(carts.size()));
+        else notify(std::to_string(carts.size()) + (carts.size() == 1 ? " cart" : " carts"));
         return false;
     default:
         choice.exit = true;
