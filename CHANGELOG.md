@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.1
+
+- The translations are in the package. v1.2.0 left them out, so its menus stayed in English.
+
 ## v1.2.0
 
 - The menus show the language Q2 Pod is set to, in 33 languages. The translations are part of the app (`lang/`); games keep their own language.

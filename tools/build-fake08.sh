@@ -154,6 +154,12 @@ fi
 (
     cd "$stage"
     rm -f ../q2-pico8.zip
-    zip -q -FS ../q2-pico8.zip "${members[@]}"
+    zip -q -r -FS ../q2-pico8.zip "${members[@]}"   # -r: lang/ is a folder
 )
+# Every language must be in the package, not only its folder.
+packed=$(unzip -l dist/q2-pico8.zip '.pico8/lang/*.q2l' | grep -c '\.q2l$' || true)
+if [ "$packed" -ne "$(ls lang/*.q2l | wc -l)" ]; then
+    echo "The package holds $packed language files" >&2
+    exit 1
+fi
 echo "Created dist/q2-pico8.zip"
